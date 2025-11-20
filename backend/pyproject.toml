@@ -1,0 +1,13 @@
+[tool.poetry]
+name = "basic-ecommerce-backend"
+version = "0.1.0"
+description = "FastAPI backend for basic ecommerce assignment"
+authors = ["Candidate <candidate@example.com>"]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.99.1"
+"uvicorn" = {extras = ["standard"], version = "^0.23.1"}
+sqlmodel = "^0.0.8"
+aiosmtplib = "^1.4.2"
+pydantic = "^2.5.2"

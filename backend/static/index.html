@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Basic Ecommerce (Static)</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; background:#f3f4f6; color:#111827; margin:0; padding:20px }
+    .container { max-width:960px; margin:0 auto }
+    h1 { font-size:24px }
+    .grid { display:grid; grid-template-columns: repeat(3,1fr); gap:12px }
+    .card { background:white; padding:12px; border-radius:8px; box-shadow:0 1px 2px rgba(0,0,0,0.05) }
+    .card img { width:100%; height:140px; object-fit:cover; border-radius:6px }
+    .checkout { background:white; padding:16px; border-radius:8px; margin-top:20px }
+    label { display:block; margin-top:8px; font-size:13px }
+    input { width:100%; padding:8px; margin-top:6px; box-sizing:border-box }
+    button { margin-top:10px; padding:8px 12px; cursor:pointer }
+    .status { margin-top:8px; font-size:13px; color:#374151 }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Basic Ecommerce (Static Frontend)</h1>
+    <section id="products" class="grid"></section>
+
+    <section class="checkout" id="checkout">
+      <h2>Checkout</h2>
+      <label>Email
+        <input id="email" type="email" placeholder="you@example.com" />
+      </label>
+      <div id="otp-area">
+        <button id="send-otp">Send OTP</button>
+      </div>
+      <p class="status" id="status"></p>
+      <div id="order-id" style="color:green; margin-top:8px"></div>
+    </section>
+  </div>
+
+<script>
+const apiBase = '' // same origin
+
+async function getProducts(){
+  try{
+    const r = await fetch('/products')
+    const data = await r.json()
+    const el = document.getElementById('products')
+    el.innerHTML = ''
+    data.forEach(p => {
+      const card = document.createElement('div')
+      card.className = 'card'
+      card.innerHTML = `
+        <img src="${p.image || '/placeholder.png'}" alt="${p.name}" />
+        <h3>${p.name}</h3>
+        <p style="font-size:13px;color:#6b7280">${p.description||''}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <strong>$${p.price}</strong>
+          <small style="color:#9ca3af">SKU: ${p.sku||''}</small>
+        </div>
+      `
+      el.appendChild(card)
+    })
+  }catch(e){ console.error(e); document.getElementById('products').innerText='Failed to load products' }
+}
+
+async function sendOtp(){
+  const email = document.getElementById('email').value
+  if(!email){ setStatus('Enter an email'); return }
+  setStatus('Sending OTP...')
+  try{
+    const r = await fetch('/send-otp', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({email})})
+    const j = await r.json()
+    if(j.ok){
+      setStatus('OTP sent. Check backend console or email (if SMTP configured).')
+      showOtpField()
+    }else setStatus('Error sending OTP')
+  }catch(e){ setStatus('Error sending OTP: '+e.message) }
+}
+
+function showOtpField(){
+  const area = document.getElementById('otp-area')
+  area.innerHTML = `
+    <label>Enter OTP
+      <input id="otp" />
+    </label>
+    <button id="verify-place">Verify & Place Order</button>
+  `
+  document.getElementById('verify-place').addEventListener('click', verifyAndPlace)
+}
+
+async function verifyAndPlace(){
+  const email = document.getElementById('email').value
+  const otp = document.getElementById('otp').value
+  if(!email||!otp){ setStatus('Email and OTP required'); return }
+  setStatus('Verifying OTP...')
+  try{
+    const v = await fetch('/verify-otp', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({email, otp})})
+    if(!v.ok){ setStatus('Invalid OTP'); return }
+    const place = await fetch('/orders', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({email, items:[{product_id:1, qty:1}], total:99.99})})
+    const pj = await place.json()
+    document.getElementById('order-id').innerText = 'Order ID: '+(pj.id || pj.Id || '')
+    setStatus('Order placed. Confirmation will be sent.')
+  }catch(e){ setStatus('Error: '+e.message) }
+}
+
+function setStatus(s){ document.getElementById('status').innerText = s }
+
+window.addEventListener('load', ()=>{
+  getProducts()
+  document.getElementById('send-otp').addEventListener('click', sendOtp)
+})
+</script>
+</body>
+</html>

@@ -26,4 +26,16 @@ Deployment
    - `RENDER_SERVICE_ID` — the Render service id to deploy
  - If you prefer Render UI: connect the GitHub repo to Render, select `backend/Dockerfile` as the build, and Render will provide a public URL (e.g. `https://<service>.onrender.com`).
 
+Vercel (static frontend)
+- The repository includes `vercel.json` configured to deploy the static frontend at `backend/static` using Vercel's `@vercel/static` builder. This will publish the static UI (the single-page HTML + JS) to a Vercel URL.
+- Steps to deploy to Vercel (recommended for the static UI only):
+  1. Go to https://vercel.com and sign in with GitHub.
+  2. Import the repo `karimullask18117/basic-ecommerce-assignment`.
+  3. In the Project Settings > General, set the **Output Directory** (if requested) to `backend/static` and leave **Build Command** empty. Vercel should detect `vercel.json` and use the static builder.
+  4. Deploy — Vercel will give you a public URL like `https://<project>.vercel.app`.
+
+Notes:
+- Vercel is best for deploying the static frontend; the FastAPI backend (Python) is not a first-class long-running service on Vercel. For the backend use Render, Railway, or a container host (we included a `backend/Dockerfile` for that). If you deploy the backend elsewhere, set the `NEXT_PUBLIC_BACKEND_URL` or otherwise configure your frontend to call the API.
+
+
 
